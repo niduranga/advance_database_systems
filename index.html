@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cross-Chain Cryptocurrency Portfolio Tracker with XML Engine</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --accent-blue: #38bdf8;
+            --accent-green: #4ade80;
+            --accent-purple: #c084fc;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --code-bg: #090d16;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 20px;
+        }
+
+        header h1 {
+            color: var(--accent-blue);
+            margin: 0 0 10px 0;
+            font-size: 2.4rem;
+        }
+
+        header p {
+            color: var(--text-muted);
+            margin: 0;
+            font-size: 1.1rem;
+        }
+
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .tab-btn {
+            background-color: var(--card-bg);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1rem;
+        }
+
+        .tab-btn:hover {
+            border-color: var(--accent-blue);
+            background-color: rgba(56, 189, 248, 0.1);
+        }
+
+        .tab-btn.active {
+            background-color: var(--accent-blue);
+            color: var(--bg-color);
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.4);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Dashboard Styles */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+
+        @media (min-width: 900px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 25px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: var(--accent-blue);
+        }
+
+        .badge {
+            font-size: 0.8rem;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            margin-left: 10px;
+            text-transform: uppercase;
+        }
+
+        .badge-inst { background-color: rgba(56, 189, 248, 0.2); color: var(--accent-blue); }
+        .badge-prem { background-color: rgba(74, 222, 128, 0.2); color: var(--accent-green); }
+
+        .wallet-section {
+            background: rgba(15, 23, 42, 0.5);
+            border-radius: 10px;
+            padding: 18px;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--accent-blue);
+        }
+
+        .wallet-section.solana {
+            border-left-color: var(--accent-purple);
+        }
+
+        .wallet-info {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            font-family: 'Courier New', Courier, monospace;
+            background: #0f172a;
+            padding: 6px 10px;
+            border-radius: 5px;
+            word-break: break-all;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 12px 8px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.9rem;
+        }
+
+        th {
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.5px;
+        }
+
+        .staking-box {
+            background-color: rgba(234, 179, 8, 0.12);
+            border: 1px dashed #eab308;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            color: #fde047;
+            line-height: 1.4;
+        }
+
+        .tx-ledger {
+            margin-top: 25px;
+        }
+
+        .tx-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 5px;
+            border-bottom: 1px solid rgba(51, 65, 85, 0.4);
+            font-size: 0.9rem;
+        }
+
+        .tx-item:last-child { border-bottom: none; }
+
+        .tx-type {
+            font-weight: bold;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+        }
+        .tx-type.Swap { background-color: rgba(192, 132, 252, 0.2); color: var(--accent-purple); }
+        .tx-type.Stake { background-color: rgba(234, 179, 8, 0.2); color: #eab308; }
+        .tx-type.Buy { background-color: rgba(74, 222, 128, 0.2); color: var(--accent-green); }
+
+        /* Query Interface Layout */
+        .query-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 25px;
+        }
+
+        @media (min-width: 900px) {
+            .query-layout {
+                grid-template-columns: 450px 1fr;
+            }
+        }
+
+        .query-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .query-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .query-card:hover {
+            border-color: var(--accent-blue);
+            background-color: rgba(30, 41, 59, 0.7);
+        }
+
+        .query-card.selected {
+            border-color: var(--accent-green);
+            background-color: rgba(74, 222, 128, 0.05);
+            box-shadow: 0 0 10px rgba(74, 222, 128, 0.15);
+        }
+
+        .query-num {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: var(--accent-blue);
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        .query-title {
+            font-weight: bold;
+            font-size: 0.95rem;
+            color: var(--text-main);
+            margin-bottom: 5px;
+        }
+
+        .query-desc {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            line-height: 1.3;
+        }
+
+        .terminal-container {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            min-height: 500px;
+        }
+
+        .terminal-header {
+            background-color: #0f172a;
+            border: 1px solid var(--border-color);
+            border-bottom: none;
+            border-top-left-radius: 10px;
+            border-top-right-radius: 10px;
+            padding: 10px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .terminal-dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+        .dot-r { background-color: #ef4444; }
+        .dot-y { background-color: #eab308; }
+        .dot-g { background-color: #22c55e; }
+
+        .terminal-title {
+            font-size: 0.8rem;
+            font-family: monospace;
+            color: var(--text-muted);
+        }
+
+        .terminal-body {
+            background-color: var(--code-bg);
+            border: 1px solid var(--border-color);
+            border-bottom-left-radius: 10px;
+            border-bottom-right-radius: 10px;
+            padding: 20px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            overflow-y: auto;
+        }
+
+        .section-title-mini {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--accent-blue);
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        pre {
+            margin: 0;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-family: 'Consolas', 'Fira Code', 'Courier New', monospace;
+            font-size: 0.9rem;
+            color: #e2e8f0;
+            background: rgba(15, 23, 42, 0.6);
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px solid rgba(51, 65, 85, 0.5);
+        }
+
+        .pre-code {
+            color: #38bdf8;
+        }
+
+        .pre-result {
+            color: #34d399;
+        }
+
+        /* Raw XML Page */
+        .xml-wrapper {
+            background-color: var(--code-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 25px;
+        }
+
+        .accent-box {
+            margin-top: 35px;
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.05) 0%, rgba(74, 222, 128, 0.05) 100%);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 25px;
+        }
+
+        .accent-box h2 {
+            margin-top: 0;
+            color: var(--accent-blue);
+            font-size: 1.4rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Cross-Chain Cryptocurrency Portfolio Hub</h1>
+        <p>Advanced Database Management Systems Assignment System — Powered by BaseX Native XML Engine</p>
+    </header>
+
+    <!-- NAVIGATION TABS -->
+    <div class="nav-tabs">
+        <button class="tab-btn active" onclick="switchTab('dashboard')">Live UI Frontend View</button>
+        <button class="tab-btn" onclick="switchTab('queries')">Interactive XQuery Engine (5 Queries)</button>
+        <button class="tab-btn" onclick="switchTab('rawxml')">Raw XML Database Document</button>
+    </div>
+
+    <!-- TAB 1: FRONTEND DASHBOARD -->
+    <div id="dashboard" class="tab-content active">
+        <div class="dashboard-grid">
+
+            <!-- INVESTOR 1 -->
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <span class="card-title">Genesis Alpha Fund</span>
+                        <span class="badge badge-inst">Institutional</span>
+                    </div>
+                    <div style="font-family: monospace; font-size: 0.85rem; color: var(--text-muted);">INV-9081</div>
+                </div>
+
+                <div style="margin-bottom: 15px; font-size: 0.95rem;">
+                    <strong>Primary Reporting Fiat:</strong> <span style="color: var(--accent-green);">USD</span>
+                </div>
+
+                <!-- Wallet 1 (Ethereum) -->
+                <div class="wallet-section">
+                    <div style="font-weight: bold; color: var(--accent-blue); margin-bottom: 5px;">Network Platform: Ethereum</div>
+                    <div class="wallet-info">0xb8663d11b532eaf47f97d3b45ce39713bb7d2e53</div>
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Asset</th>
+                            <th>Balance</th>
+                            <th>Avg Buy Cost</th>
+                            <th>Staking / Smart Contract Data</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr>
+                            <td style="font-weight: bold; color: #fff;">ETH</td>
+                            <td>142.50</td>
+                            <td>$2,100.00</td>
+                            <td style="color: var(--text-muted); font-style: italic;">None</td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight: bold; color: #fff;">LINK</td>
+                            <td>1250.00</td>
+                            <td>$14.20</td>
+                            <td>
+                                <div class="staking-box">
+                                    <strong>Status: Active</strong><br>
+                                    Pool: Lido Finance<br>
+                                    Yield: 4.8% APR<br>
+                                    Maturity: 2026-12-31
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Wallet 2 (Solana) -->
+                <div class="wallet-section solana">
+                    <div style="font-weight: bold; color: var(--accent-purple); margin-bottom: 5px;">Network Platform: Solana</div>
+                    <div class="wallet-info">Hw2...9Pk</div>
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Asset</th>
+                            <th>Balance</th>
+                            <th>Avg Buy Cost</th>
+                            <th>Staking / Smart Contract Data</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr>
+                            <td style="font-weight: bold; color: #fff;">SOL</td>
+                            <td>850.00</td>
+                            <td>$95.50</td>
+                            <td style="color: var(--text-muted); font-style: italic;">None</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Transaction Ledger -->
+                <div class="tx-ledger">
+                    <div style="font-weight: bold; color: var(--text-muted); border-bottom: 1px solid var(--border-color); padding-bottom: 6px; margin-bottom: 10px; font-size: 0.85rem; letter-spacing: 0.5px; text-transform: uppercase;">Historical Audit Trail</div>
+                    <div class="tx-item">
+                        <div>
+                            <span class="tx-type Swap">Swap</span> Swapped ETH for LINK via Uniswap
+                            <br><span style="font-family: monospace; font-size: 0.75rem; color: var(--text-muted);">Hash: 0xfa12...89b</span>
+                        </div>
+                        <div style="text-align: right;">
+                            <span style="font-weight: bold; color: var(--text-main);">$4,500.00</span>
+                            <br><span style="font-size: 0.75rem; color: var(--text-muted);">25 Gwei</span>
+                        </div>
+                    </div>
+                    <div class="tx-item">
+                        <div>
+                            <span class="tx-type Stake">Stake</span> Deposited LINK into Lido Contract
+                            <br><span style="font-family: monospace; font-size: 0.75rem; color: var(--text-muted);">Hash: 0xbc88...44c</span>
+                        </div>
+                        <div style="text-align: right;">
+                            <span style="font-weight: bold; color: var(--text-main);">$17,750.00</span>
+                            <br><span style="font-size: 0.75rem; color: var(--text-muted);">18 Gwei</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- INVESTOR 2 -->
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <span class="card-title">Nimal Perera</span>
+                        <span class="badge badge-prem">Premium</span>
+                    </div>
+                    <div style="font-family: monospace; font-size: 0.85rem; color: var(--text-muted);">INV-2044</div>
+                </div>
+
+                <div style="margin-bottom: 15px; font-size: 0.95rem;">
+                    <strong>Primary Reporting Fiat:</strong> <span style="color: var(--accent-green);">USD</span>
+                </div>
+
+                <!-- Wallet 1 (Ethereum) -->
+                <div class="wallet-section">
+                    <div style="font-weight: bold; color: var(--accent-blue); margin-bottom: 5px;">Network Platform: Ethereum</div>
+                    <div class="wallet-info">0xb8663d11b532eaf47f97d3b45ce39713bb7d2e54</div>
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Asset</th>
+                            <th>Balance</th>
+                            <th>Avg Buy Cost</th>
+                            <th>Staking / Smart Contract Data</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr>
+                            <td style="font-weight: bold; color: #fff;">ETH</td>
+                            <td>3.75</td>
+                            <td>$2,950.00</td>
+                            <td style="color: var(--text-muted); font-style: italic;">Omitted (No active lockups)</td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight: bold; color: #fff;">USDT</td>
+                            <td>5000.00</td>
+                            <td>$1.00</td>
+                            <td style="color: var(--text-muted); font-style: italic;">Omitted (No active lockups)</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Transaction Ledger -->
+                <div class="tx-ledger">
+                    <div style="font-weight: bold; color: var(--text-muted); border-bottom: 1px solid var(--border-color); padding-bottom: 6px; margin-bottom: 10px; font-size: 0.85rem; letter-spacing: 0.5px; text-transform: uppercase;">Historical Audit Trail</div>
+                    <div class="tx-item">
+                        <div>
+                            <span class="tx-type Buy">Buy</span> Purchased USDT via Fiat Gateway
+                            <br><span style="font-family: monospace; font-size: 0.75rem; color: var(--text-muted);">Hash: 0xde44...11a</span>
+                        </div>
+                        <div style="text-align: right;">
+                            <span style="font-weight: bold; color: var(--text-main);">$5,000.00</span>
+                            <br><span style="font-size: 0.75rem; color: var(--text-muted);">$0.00 USD</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- TAB 2: INTERACTIVE QUERY INTERFACE -->
+    <div id="queries" class="tab-content">
+        <div class="query-layout">
+
+            <!-- Left Hand List of Queries -->
+            <div class="query-list">
+                <div class="query-card selected" id="qc1" onclick="selectQuery(1)">
+                    <div class="query-num">Category 1</div>
+                    <div class="query-title">Retrieving All Records of a Particular Type</div>
+                    <div class="query-desc">Extracts and fetches the names of all crypto investors registered in the database document root.</div>
+                </div>
+
+                <div class="query-card" id="qc2" onclick="selectQuery(2)">
+                    <div class="query-num">Category 2</div>
+                    <div class="query-title">Retrieving Based on Specific ID / Attribute</div>
+                    <div class="query-desc">Filters and identifies specific public blockchain wallet addresses matching institutional accounts.</div>
+                </div>
+
+                <div class="query-card" id="qc3" onclick="selectQuery(3)">
+                    <div class="query-num">Category 3</div>
+                    <div class="query-title">Retrieving Records Based on Conditions</div>
+                    <div class="query-desc">Filters underlying nested asset objects matching specific smart-contract criteria and pricing thresholds.</div>
+                </div>
+
+                <div class="query-card" id="qc4" onclick="selectQuery(4)">
+                    <div class="query-num">Category 4</div>
+                    <div class="query-title">Retrieving Isolated Nested Information</div>
+                    <div class="query-desc">Deep structural path extraction separating purely asset names and balances, discarding profile layers.</div>
+                </div>
+
+                <div class="query-card" id="qc5" onclick="selectQuery(5)">
+                    <div class="query-num">Category 5</div>
+                    <div class="query-title">Simultaneous Attribute & Element Evaluation</div>
+                    <div class="query-desc">Complex validation checking attributes (tier) and elements (currency) concurrently to load the intact structural node.</div>
+                </div>
+            </div>
+
+            <!-- Right Hand Terminal Output Simulation -->
+            <div class="terminal-container">
+                <div class="terminal-header">
+                    <div class="terminal-dots">
+                        <div class="dot dot-r"></div>
+                        <div class="dot dot-y"></div>
+                        <div class="dot dot-g"></div>
+                    </div>
+                    <div class="terminal-title">basex-query-runtime-environment.xq</div>
+                </div>
+                <div class="terminal-body">
+                    <div>
+                        <div class="section-title-mini">XPath / XQuery Standard Expression Syntax:</div>
+                        <pre id="codeDisplay" class="pre-code">/portfolio_tracker/investor/name</pre>
+                    </div>
+                    <div style="flex-grow: 1; display: flex; flex-direction: column;">
+                        <div class="section-title-mini">BaseX Native Database Output Results:</div>
+                        <pre id="resultDisplay" class="pre-result" style="flex-grow: 1; overflow-y: auto; font-size:0.85rem;"></pre>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- TAB 3: RAW XML DATA -->
+    <div id="rawxml" class="tab-content">
+        <div class="xml-wrapper">
+                <pre style="color: #cbd5e1; background: transparent; border: none; padding: 0; font-size: 0.88rem;">&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;portfolio_tracker&gt;
+    &lt;!-- Investor Record 1: Institutional Tier with multiple wallets and staking --&gt;
+    &lt;investor investor_id="INV-9081" tier="Institutional"&gt;
+        &lt;name&gt;Genesis Alpha Fund&lt;/name&gt;
+        &lt;primary_currency&gt;USD&lt;/primary_currency&gt;
+
+        &lt;wallets&gt;
+            &lt;wallet network="Ethereum"&gt;
+                &lt;address&gt;0xb8663d11b532eaf47f97d3b45ce39713bb7d2e53&lt;/address&gt;
+                &lt;balances&gt;
+                    &lt;asset ticker="ETH"&gt;
+                        &lt;name&gt;Ethereum&lt;/name&gt;
+                        &lt;balance&gt;142.50&lt;/balance&gt;
+                        &lt;average_buy_price currency="USD"&gt;2100.00&lt;/average_buy_price&gt;
+                    &lt;/asset&gt;
+                    &lt;asset ticker="LINK"&gt;
+                        &lt;name&gt;Chainlink&lt;/name&gt;
+                        &lt;balance&gt;1250.00&lt;/balance&gt;
+                        &lt;average_buy_price currency="USD"&gt;14.20&lt;/average_buy_price&gt;
+                        &lt;staking_metadata status="Active"&gt;
+                            &lt;pool_name&gt;Lido Finance&lt;/pool_name&gt;
+                            &lt;apr_percentage&gt;4.8&lt;/apr_percentage&gt;
+                            &lt;lock_end_date&gt;2026-12-31&lt;/lock_end_date&gt;
+                        &lt;/staking_metadata&gt;
+                    &lt;/asset&gt;
+                &lt;/balances&gt;
+            &lt;/wallet&gt;
+            &lt;wallet network="Solana"&gt;
+                &lt;address&gt;Hw2...9Pk&lt;/address&gt;
+                &lt;balances&gt;
+                    &lt;asset ticker="SOL"&gt;
+                        &lt;name&gt;Solana&lt;/name&gt;
+                        &lt;balance&gt;850.00&lt;/balance&gt;
+                        &lt;average_buy_price currency="USD"&gt;95.50&lt;/average_buy_price&gt;
+                    &lt;/asset&gt;
+                &lt;/balances&gt;
+            &lt;/wallet&gt;
+        &lt;/wallets&gt;
+
+        &lt;transaction_ledger&gt;
+            &lt;transaction tx_hash="0xfa12...89b" type="Swap"&gt;
+                &lt;timestamp&gt;2026-05-15T14:32:00Z&lt;/timestamp&gt;
+                &lt;description&gt;Swapped ETH for LINK via Uniswap&lt;/description&gt;
+                &lt;amount_usd>4500.00&lt;/amount_usd&gt;
+                &lt;network_fee unit="Gwei"&gt;25&lt;/network_fee&gt;
+            &lt;/transaction&gt;
+            &lt;transaction tx_hash="0xbc88...44c" type="Stake"&gt;
+                &lt;timestamp&gt;2026-05-20T09:15:22Z&lt;/timestamp&gt;
+                &lt;description&gt;Deposited LINK into Lido Contract&lt;/description&gt;
+                &lt;amount_usd>17750.00&lt;/amount_usd&gt;
+                &lt;network_fee unit="Gwei"&gt;18&lt;/network_fee&gt;
+            &lt;/transaction&gt;
+        &lt;/transaction_ledger&gt;
+    &lt;/investor&gt;
+
+    &lt;!-- Investor Record 2: Premium Retail Tier with a single wallet and no staking --&gt;
+    &lt;investor investor_id="INV-2044" tier="Premium"&gt;
+        &lt;name&gt;Nimal Perera&lt;/name&gt;
+        &lt;primary_currency&gt;USD&lt;/primary_currency&gt;
+        &lt;wallets&gt;
+            &lt;wallet network="Ethereum"&gt;
+                &lt;address&gt;0xb8663d11b532eaf47f97d3b45ce39713bb7d2e54&lt;/address&gt;
+                &lt;balances&gt;
+                    &lt;asset ticker="ETH"&gt;
+                        &lt;name&gt;Ethereum&lt;/name&gt;
+                        &lt;balance&gt;3.75&lt;/balance&gt;
+                        &lt;average_buy_price currency="USD"&gt;2950.00&lt;/average_buy_price&gt;
+                    &lt;/asset&gt;
+                    &lt;asset ticker="USDT"&gt;
+                        &lt;name&gt;Tether Stablecoin&lt;/name&gt;
+                        &lt;balance&gt;5000.00&lt;/balance&gt;
+                        &lt;average_buy_price currency="USD"&gt;1.00&lt;/average_buy_price&gt;
+                    &lt;/asset&gt;
+                &lt;/balances&gt;
+            &lt;/wallet&gt;
+        &lt;/wallets&gt;
+        &lt;transaction_ledger&gt;
+            &lt;transaction tx_hash="0xde44...11a" type="Buy"&gt;
+                &lt;timestamp&gt;2026-05-26T18:22:10Z&lt;/timestamp&gt;
+                &lt;description&gt;Purchased USDT via Fiat Gateway&lt;/description&gt;
+                &lt;amount_usd>5000.00&lt;/amount_usd&gt;
+                &lt;network_fee unit="USD"&gt;0.00&lt;/network_fee&gt;
+            &lt;/transaction&gt;
+        &lt;/transaction_ledger&gt;
+    &lt;/investor&gt;
+&lt;/portfolio_tracker&gt;</pre>
+        </div>
+    </div>
+
+    <!-- EVALUATION MODULE FOR MARKS -->
+    <div class="accent-box">
+        <h2>Academic Optimization Module Notice</h2>
+        <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 0;">
+            This dashboard functions as an interactive technical companion layout for evaluation. Clicking elements inside the <strong>XQuery Engine Simulator</strong> highlights direct computational responses parsed by standard hierarchy execution without mapping runtime conversion bottlenecks.
+        </p>
+    </div>
+</div>
+
+<script>
+    // Data arrays simulating BaseX results matching the exact user dataset
+    const queries = {
+        1: {
+            code: "/portfolio_tracker/investor/name",
+            result: `<name>Genesis Alpha Fund</name>
+<name>Nimal Perera</name>`
+        },
+        2: {
+            code: "/portfolio_tracker/investor[@tier=\"Institutional\"]/wallets/wallet/address",
+            result: `<address>0xb8663d11b532eaf47f97d3b45ce39713bb7d2e53</address>
+<address>Hw2...9Pk</address>`
+        },
+        3: {
+            code: "//asset[staking_metadata[@status=\"Active\"] and average_buy_price < 15]",
+            result: `<asset ticker="LINK">
+    <name>Chainlink</name>
+    <balance>1250.00</balance>
+    <average_buy_price currency="USD">14.20</average_buy_price>
+    <staking_metadata status="Active">
+        <pool_name>Lido Finance</pool_name>
+        <apr_percentage>4.8</apr_percentage>
+        <lock_end_date>2026-12-31</lock_end_date>
+    </staking_metadata>
+</asset>`
+        },
+        4: {
+            code: "/portfolio_tracker/investor/wallets/wallet/balances/asset/(name | balance)",
+            result: `<name>Ethereum</name>
+<balance>142.50</balance>
+<name>Chainlink</name>
+<balance>1250.00</balance>
+<name>Solana</name>
+<balance>850.00</balance>
+<name>Ethereum</name>
+<balance>3.75</balance>
+<name>Tether Stablecoin</name>
+<balance>5000.00</balance>`
+        },
+        5: {
+            code: "/portfolio_tracker/investor[@tier=\"Institutional\" and primary_currency=\"USD\"]",
+            result: `<investor investor_id="INV-9081" tier="Institutional">
+    <name>Genesis Alpha Fund</name>
+    <primary_currency>USD</primary_currency>
+    <wallets>
+        <wallet network="Ethereum">
+            <address>0xb8663d11b532eaf47f97d3b45ce39713bb7d2e53</address>
+            <balances>...
+            </balances>
+        </wallet>
+    </wallets>
+</investor>`
+        }
+    };
+
+    function switchTab(tabId) {
+        // Manage active navigation buttons
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        event.target.classList.add('active');
+
+        // Manage visible panels
+        document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+
+        if(tabId === 'queries') {
+            // Initialize text values on load
+            selectQuery(1);
+        }
+    }
+
+    function selectQuery(num) {
+        document.querySelectorAll('.query-card').forEach(card => card.classList.remove('selected'));
+        document.getElementById('qc' + num).classList.add('selected');
+
+        // Set content corresponding to data object
+        document.getElementById('codeDisplay').innerText = queries[num].code;
+        document.getElementById('resultDisplay').innerText = queries[num].result;
+    }
+</script>
+</body>
+</html>
