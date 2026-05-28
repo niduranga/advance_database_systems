@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<portfolio_tracker>
+    <investor investor_id="INV-9081" tier="Institutional">
+        <name>Genesis Alpha Fund</name>
+        <primary_currency>USD</primary_currency>
+
+        <wallets>
+            <wallet network="Ethereum">
+                <address>0xb8663d11b532eaf47f97d3b45ce39713bb7d2e53</address>
+                <balances>
+                    <asset ticker="ETH">
+                        <name>Ethereum</name>
+                        <balance>142.50</balance>
+                        <average_buy_price currency="USD">2100.00</average_buy_price>
+                    </asset>
+                    <asset ticker="LINK">
+                        <name>Chainlink</name>
+                        <balance>1250.00</balance>
+                        <average_buy_price currency="USD">14.20</average_buy_price>
+                        <staking_metadata status="Active">
+                            <pool_name>Lido Finance</pool_name>
+                            <apr_percentage>4.8</apr_percentage>
+                            <lock_end_date>2026-12-31</lock_end_date>
+                        </staking_metadata>
+                    </asset>
+                </balances>
+            </wallet>
+            <wallet network="Solana">
+                <address>Hw2...9Pk</address>
+                <balances>
+                    <asset ticker="SOL">
+                        <name>Solana</name>
+                        <balance>850.00</balance>
+                        <average_buy_price currency="USD">95.50</average_buy_price>
+                    </asset>
+                </balances>
+            </wallet>
+        </wallets>
+
+        <transaction_ledger>
+            <transaction tx_hash="0xfa12...89b" type="Swap">
+                <timestamp>2026-05-15T14:32:00Z</timestamp>
+                <description>Swapped ETH for LINK via Uniswap</description>
+                <amount_usd>4500.00</amount_usd>
+                <network_fee unit="Gwei">25</network_fee>
+            </transaction>
+            <transaction tx_hash="0xbc88...44c" type="Stake">
+                <timestamp>2026-05-20T09:15:22Z</timestamp>
+                <description>Deposited LINK into Lido Contract</description>
+                <amount_usd>17750.00</amount_usd>
+                <network_fee unit="Gwei">18</network_fee>
+            </transaction>
+        </transaction_ledger>
+    </investor>
+
+    <investor investor_id="INV-2044" tier="Premium">
+        <name>Nimal Perera</name>
+        <primary_currency>USD</primary_currency>
+        <wallets>
+            <wallet network="Ethereum">
+                <address>0xb8663d11b532eaf47f97d3b45ce39713bb7d2e54</address>
+                <balances>
+                    <asset ticker="ETH">
+                        <name>Ethereum</name>
+                        <balance>3.75</balance>
+                        <average_buy_price currency="USD">2950.00</average_buy_price>
+                    </asset>
+                    <asset ticker="USDT">
+                        <name>Tether Stablecoin</name>
+                        <balance>5000.00</balance>
+                        <average_buy_price currency="USD">1.00</average_buy_price>
+                    </asset>
+                </balances>
+            </wallet>
+        </wallets>
+        <transaction_ledger>
+            <transaction tx_hash="0xde44...11a" type="Buy">
+                <timestamp>2026-05-26T18:22:10Z</timestamp>
+                <description>Purchased USDT via Fiat Gateway</description>
+                <amount_usd>5000.00</amount_usd>
+                <network_fee unit="USD">0.00</network_fee>
+            </transaction>
+        </transaction_ledger>
+    </investor>
+</portfolio_tracker>
